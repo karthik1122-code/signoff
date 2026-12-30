@@ -1,6 +1,6 @@
 # <img src="public/icon.svg" width="28" alt=""> Signoff
 
-Formerly AgentGate. The repository and the demo address keep the old name so existing links work.
+Formerly AgentGate. The demo address keeps the old name so existing links work.
 
 A policy gate and approval runtime for AI agent tool calls. An agent proposes a call. Signoff canonicalises it, judges it against a JSON policy (default **deny**), asks a human when the policy says so, executes it at most once, and records every step in a hash-chained log.
 

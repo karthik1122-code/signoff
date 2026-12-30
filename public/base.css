@@ -1,4 +1,4 @@
-/* Signoff: shared tokens and parts. Violet and white, with coral for one thing only: a call that waits for a person.
+/* Signoff: shared tokens and parts. Ink and paper, with amber for one thing only: a call that waits for a person.
    Green and red appear only for allow and deny. No inline styles anywhere: the CSP forbids them. */
 @font-face{font-family:'Open Runde';font-weight:400;font-display:swap;src:url(/open-runde-400.woff2) format('woff2')}
 @font-face{font-family:'Open Runde';font-weight:400;font-display:swap;src:url(/open-runde-symbols-400.woff2) format('woff2');unicode-range:U+20B9,U+2190-2193,U+21B5,U+2318,U+2713}
@@ -7,15 +7,15 @@
 @font-face{font-family:'Open Runde';font-weight:600;font-display:swap;src:url(/open-runde-600.woff2) format('woff2')}
 @font-face{font-family:'Open Runde';font-weight:600;font-display:swap;src:url(/open-runde-symbols-600.woff2) format('woff2');unicode-range:U+20B9,U+2190-2193,U+21B5,U+2318,U+2713}
 :root{color-scheme:light;
---bg:#fbfaff;--panel:#ffffff;--panel2:#f3efff;--raise:#ffffff;--line:#e6e0f7;--line2:#d0c6ee;
---ink:#1b1140;--mute:#5f5880;--faint:#6c6590;--brand:#5a34e6;--on-brand:#ffffff;
---allow:#1c7448;--allow-soft:#e4f3ea;--hold:#ff5470;--hold-ink:#b2361a;--hold-soft:#fff0eb;--on-hold:#3a0e04;--deny:#b42a2a;--deny-soft:#fbe9e8;
+--bg:#fbfbfa;--panel:#ffffff;--panel2:#f3f3f1;--raise:#ffffff;--line:#e7e7e4;--line2:#d3d3cf;
+--ink:#17171a;--mute:#62625f;--faint:#6f6f6b;--brand:#17171a;--on-brand:#ffffff;
+--allow:#1c7448;--allow-soft:#e4f3ea;--hold:#e3b25c;--hold-ink:#85590c;--hold-soft:#faf2e0;--on-hold:#2c1d02;--deny:#b42a2a;--deny-soft:#fbe9e8;
 --display:'Open Runde',system-ui,sans-serif;--sans:'Open Runde',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 --tape:linear-gradient(var(--hold),var(--hold))}
 :root[data-theme=dark]{color-scheme:dark;
---bg:#0f0a22;--panel:#171030;--panel2:#201742;--raise:#241a4a;--line:#2b2054;--line2:#403273;
---ink:#f3efff;--mute:#b8afda;--faint:#9a90c2;--brand:#ff5470;--on-brand:#1b1140;
---allow:#6fd3a0;--allow-soft:rgba(111,211,160,.14);--hold:#ff5470;--hold-ink:#ff5470;--hold-soft:rgba(255,122,92,.14);--on-hold:#1b1140;--deny:#ff8a80;--deny-soft:rgba(255,138,128,.14)}
+--bg:#0b0b0d;--panel:#111113;--panel2:#19191c;--raise:#19191c;--line:#242428;--line2:#36363b;
+--ink:#f1f0ec;--mute:#a3a29c;--faint:#8b8a84;--brand:#f1f0ec;--on-brand:#0b0b0d;
+--allow:#6fd3a0;--allow-soft:rgba(111,211,160,.14);--hold:#e3b25c;--hold-ink:#e3b25c;--hold-soft:rgba(227,178,92,.13);--on-hold:#1d1405;--deny:#ff8a80;--deny-soft:rgba(255,138,128,.14)}
 *{box-sizing:border-box}
 html{background:var(--bg);scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}

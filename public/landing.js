@@ -81,44 +81,23 @@ $('tool').addEventListener('change', () => {
   const t = {}; for (const [k, s] of Object.entries(f.fields)) t[k] = s.type === 'integer' ? 0 : s.type === 'stringArray' ? [] : s.enum ? s.enum[0] : '';
   $('args').value = JSON.stringify(t, null, 2);
 });
-/* ---------- the keys on the first screen ----------
-   Five renders of one 3D keyboard: at rest, with the red key up (and halfway), and with half the keys down (and halfway).
-   A pressed key is the "down" picture seen through that key's outline. No two keys that touch side by side are down in it, so the edges always meet. */
 const nap = ms => new Promise(r => setTimeout(r, ms));
-const board = (() => {
-  const c = $('keys'), g = c.getContext('2d'), pics = {}, held = new Map(); let map = {}, W = 0, H = 0, s = 1, ox = 0, oy = 0, hot = 0, want = 0, going = false, ready = false, keys = [];
-  const load = (k, f) => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = no; i.src = f; pics[k] = i; });
-  const X = x => ox + x * 2080 * s, Y = y => oy + (1 - y) * 1300 * s, all = k => { if (pics[k]?.naturalWidth) g.drawImage(pics[k], ox, oy, 2080 * s, 1300 * s); };
-  const shape = id => { const p = map[id]; if (!p) return false; g.beginPath(); p.forEach(([x, y], n) => { const u = X(x), v = Y(y); if (n) g.lineTo(u, v); else g.moveTo(u, v); }); g.closePath(); return true; };
-  const seen = (id, k, a) => { g.save(); if (shape(id)) { g.clip(); g.globalAlpha = a; all(k); } g.restore(); };
-  function paint() {
-    if (!W || !ready) return; g.globalAlpha = 1; all(hot < .5 ? 'rest' : 'half'); if (hot > 0) { g.globalAlpha = hot < .5 ? hot * 2 : hot * 2 - 1; all(hot < .5 ? 'half' : 'up'); g.globalAlpha = 1; }
-    for (const [id, v] of [...held].sort((a, b) => b[0].split(',')[1] - a[0].split(',')[1])) { if (v.p < .5) seen(id, 'mid', v.p * 2); else { seen(id, 'mid', 1); seen(id, 'down', v.p * 2 - 1); } }
-  }
-  function step(t) { const now = t || performance.now(); hot += Math.max(-.14, Math.min(.14, want - hot)); for (const [id, v] of held) { const e = (now - v.t) / 1000; v.p = e < .07 ? e / .07 : e < .13 ? 1 : Math.max(0, 1 - (e - .13) / .16); if (e > .3) held.delete(id); } paint(); if (held.size || Math.abs(want - hot) > .001) requestAnimationFrame(step); else { hot = want; paint(); going = false; } }
-  const wake = () => { if (!going) { going = true; requestAnimationFrame(step); } };
-  function size() {
-    const d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight; s = Math.max(W / 2080, H / 1300); const hx = .545; ox = Math.min(0, Math.max(W - 2080 * s, W / 2 - hx * 2080 * s)); oy = H - 1300 * s; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    const p = map['12,5']; if (p) { const xs = p.map(q => X(q[0])), top = Math.min(...p.map(q => Y(q[1]))), low = Math.max(...p.map(q => Y(q[1]))), lift = 60 * s, r = $('redkey'); r.style.left = `${Math.min(...xs) - 8}px`; r.style.top = `${top - lift}px`; r.style.width = `${Math.max(...xs) - Math.min(...xs) + 16}px`; r.style.height = `${low - top + lift}px`; }
-    keys = Object.keys(map).filter(id => { const n = map[id].length, u = X(map[id].reduce((t, q) => t + q[0], 0) / n), v = Y(map[id].reduce((t, q) => t + q[1], 0) / n); return id !== '12,5' && u > 10 && u < W - 10 && v > 0 && v < H - 20; }); paint();
-  }
-  const start = Promise.all([load('rest', '/keys.webp'), load('up', '/keys-up.webp'), load('half', '/keys-half.webp'), load('mid', '/keys-mid.webp'), load('down', '/keys-down.webp'), fetch('/keys.json').then(r => r.json()).then(m => { map = m; })]).then(() => { ready = true; size(); });
-  new ResizeObserver(size).observe(c);
-  return { start, tap: () => { if (still || !keys.length) return; held.set(keys[Math.floor(Math.random() * keys.length)], { t: performance.now(), p: 0 }); wake(); }, red: v => { want = v; if (still) { hot = v; paint(); } else wake(); } };
-})();
-
-/** The agent types calls, the gate answers each one, and a held call waits until the red key is pressed. */
+/* ---------- the first screen ----------
+   Sample calls go to the real rules engine one by one. Answers join the list; a held call stops everything until someone decides. */
 (async () => {
-  const cmd = $('c-cmd'), out = $('c-out'), key = $('redkey'), show = (kind, word, text) => { out.className = `cr ${kind}`; out.replaceChildren(el('b', '', word), el('span', '', text)); };
-  await board.start.catch(() => {});
-  const type = async t => { if (still) { cmd.textContent = t; return; } for (let i = 1; i <= t.length; i++) { cmd.textContent = t.slice(0, i); if (t[i - 1] !== ' ') board.tap(); await nap(34 + Math.random() * 38); while (document.hidden) await nap(500); } };
-  for (const n of (function* () { for (;;) yield* [0, 1, 5, 3, 4, 1, 6]; })()) {
-    const p = PRESETS[n]; out.className = 'cr'; out.replaceChildren(el('span', '', 'Checking the rules')); await type(`${p.tool} ${short(p.tool, p.args)}`);
-    let r; try { r = await api('/api/play/check', { tool: p.tool, args: p.args }); } catch (e) { show('deny', 'No answer', e.message); await nap(20000); continue; }
-    if (r.effect !== 'approve') { show(r.effect === 'allow' ? 'allow' : 'deny', r.effect === 'allow' ? 'Allowed' : 'Refused', r.reason); await nap(still ? 8000 : 2600); continue; }
-    board.red(1); key.disabled = false; const no = el('button', 'refuse', 'Refuse'); no.type = 'button'; show('hold', 'Needs you', 'Press the red key to sign.'); out.append(no);
-    const yes = await new Promise(ok => { key.onclick = () => ok(true); no.onclick = () => ok(false); }); key.disabled = true; board.red(0);
-    if (yes) show('allow', 'Signed off', 'It runs once, and the log says who signed.'); else show('deny', 'Refused', 'It never runs, and the agent is told so.'); await nap(2800);
+  const cmd = $('c-cmd'), feed = $('feed'), go = $('a-go'), box = $('ask'); let n = 0;
+  const log = (p, kind, word) => { const li = el('li', kind); li.append(el('i'), el('code', '', `${p.tool} ${short(p.tool, p.args)}`), el('span', '', word)); feed.prepend(li); while (feed.children.length > 7) feed.lastChild.remove(); if (!still) animate(li, { opacity: [0, 1], y: [-10, 0] }, { duration: .4, ease: [.22, 1, .36, 1] }); };
+  const state = (kind, word, why) => { box.className = `ask ${kind}`; $('a-state').textContent = word; $('a-why').textContent = why; };
+  const type = async t => { if (still) { cmd.textContent = t; return; } for (let i = 1; i <= t.length; i++) { cmd.textContent = t.slice(0, i); await nap(16 + Math.random() * 20); while (document.hidden) await nap(500); } };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+  for (const k of (function* () { for (;;) yield* [0, 2, 3, 1, 5, 4, 6]; })()) {
+    const p = PRESETS[k]; n++; go.replaceChildren(); $('a-facts').replaceChildren(); $('a-n').textContent = `Call ${n}`; state('', 'Checking the rules', ''); await type(p.tool);
+    $('a-facts').replaceChildren(...Object.entries(p.args).filter(([, v]) => String(v).length < 60).map(([key, v]) => { const d = el('div'); d.append(el('dt', '', key.replaceAll('_', ' ')), el('dd', '', key === 'amount' ? money(v) : [].concat(v).join(', '))); return d; }));
+    let r; try { r = await api('/api/play/check', { tool: p.tool, args: p.args }); } catch (e) { state('deny', 'No answer', e.message); await nap(20000); continue; }
+    if (r.effect !== 'approve') { const ok = r.effect === 'allow'; await nap(still ? 0 : 350); state(ok ? 'allow' : 'deny', ok ? 'Allowed' : 'Refused', r.reason); log(p, ok ? 'allow' : 'deny', ok ? 'Allowed' : 'Refused'); await nap(still ? 8000 : 1900); continue; }
+    state('hold', 'Waiting for you', r.reason);
+    const yes = await new Promise(ok => go.replaceChildren(btn('pill', 'Approve once', () => ok(true)), btn('pill line', 'Refuse', () => ok(false))));
+    go.replaceChildren(); state(yes ? 'allow' : 'deny', yes ? 'Signed off' : 'Refused', yes ? 'It runs once, and the log says who signed.' : 'It never runs, and the agent is told so.'); log(p, yes ? 'allow' : 'deny', yes ? 'Signed off' : 'Refused by you'); await nap(2200);
   }
 })();
 

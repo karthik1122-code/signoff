@@ -1,6 +1,6 @@
 # <img src="public/icon.svg" width="28" alt=""> Signoff
 
-Formerly AgentGate. The demo address keeps the old name so existing links work.
+Formerly AgentGate.
 
 A policy gate and approval runtime for AI agent tool calls. An agent proposes a call. Signoff canonicalises it, judges it against a JSON policy (default **deny**), asks a human when the policy says so, executes it at most once, and records every step in a hash-chained log.
 
@@ -126,7 +126,7 @@ node examples/agent.mjs --mock prompt-injection
 node examples/agent.mjs --mock salami-refunds
 
 # Against the deployed playground instead of the local engine
-node examples/agent.mjs --mock prompt-injection --base https://agentgate-lake.vercel.app
+node examples/agent.mjs --mock prompt-injection --base https://signoff-karthik.vercel.app
 
 # A real model plans the calls (Gemini function calling)
 GEMINI_API_KEY=... node examples/agent.mjs --task "Refund pay_AB12CD34 for 500 rupees and email the team"

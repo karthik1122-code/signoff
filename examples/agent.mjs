@@ -4,7 +4,7 @@
  *
  *   node examples/agent.mjs --task "Refund pay_AB12CD34 for ₹500 and email the team"   (needs GEMINI_API_KEY)
  *   node examples/agent.mjs --mock prompt-injection                                    (no key, no network)
- *   node examples/agent.mjs --mock salami-refunds --base https://agentgate-lake.vercel.app
+ *   node examples/agent.mjs --mock salami-refunds --base https://signoff-karthik.vercel.app
  *
  * Zero dependencies. The agent only PROPOSES calls. The gate answers allow, hold (needs a person) or deny.
  * The world is simulated: nothing here sends mail, moves money or touches a file.
